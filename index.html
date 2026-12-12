@@ -257,6 +257,17 @@ input[type=text]{font:inherit;font-size:18px;min-height:52px;padding:0 16px;bord
 .note{color:var(--muted);font-size:15px;margin-top:8px}
 @media(max-width:560px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .c2,.trow .c3{display:none}.trow.h{display:none}}
 
+/* pin */
+.pinv{min-height:100vh;display:grid;align-content:start;justify-items:center;text-align:center;gap:14px;padding-top:40px}
+.pinv .av{font-size:72px;line-height:1}
+.pinv h1{font-size:clamp(28px,6vw,38px)}
+.pdots{display:flex;gap:16px;justify-content:center;margin:6px 0}
+.pdots i{width:22px;height:22px;border-radius:50%;border:3px solid #fff}
+.pdots i.on{background:#fff}
+.pinv .pad{width:100%;max-width:340px}
+.pinv .pad button{color:var(--ink)}
+.perr{min-height:24px;color:#fff;font-weight:500}
+
 /* celebrate */
 .cel{position:fixed;inset:0;background:#0c1230cc;display:grid;place-items:center;z-index:50;padding:16px}
 .cel .card{text-align:center;display:grid;justify-items:center;gap:12px;padding:30px 26px;max-width:380px;animation:pop .5s}
@@ -341,7 +352,7 @@ async function syncStart() {
       if (!d || !Array.isArray(d.kids) || !d.kids.length) { pushKids(); st.kids.forEach(k => subKid(k.id)); return; }
       const del = d.del || [];
       const extra = st.kids.filter(k => !d.kids.some(x => x.id === k.id) && !del.includes(k.id) && (st.prog[k.id] || (st.math || {})[k.id]));
-      st.kids = d.kids.concat(extra); st.del = del;
+      st.kids = d.kids.concat(extra); st.del = del; if (d.ppin) st.ppin = d.ppin;
       if (st.cur && !st.kids.some(k => k.id === st.cur)) st.cur = null;
       try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
       if (extra.length) pushKids();
@@ -352,7 +363,7 @@ async function syncStart() {
 }
 function pushKids() {
   if (!SYNC.on) return;
-  SYNC.db.doc(SYNC.base + "lomdim").set(clean({ kids: st.kids, del: st.del || [], upd: Date.now() })).catch(e => { SYNC.status = "error"; SYNC.err = e.code; });
+  SYNC.db.doc(SYNC.base + "lomdim").set(clean({ kids: st.kids, del: st.del || [], ppin: st.ppin || "", upd: Date.now() })).catch(e => { SYNC.status = "error"; SYNC.err = e.code; });
 }
 function pushKid(id) {
   if (!SYNC.on) return;
@@ -393,9 +404,10 @@ function mergeKid(id, r) {
 }
 // לצייר מחדש רק מסכים "שקטים" (לא באמצע משחק)
 function softRender() {
+  if (PIN) return;
   const h = decodeURIComponent(location.hash.slice(1)), y = window.scrollY;
   if (h === "parents") parents();
-  else if (h === "kids" || !kid()) { if (!edit) kids(); }
+  else if (h === "kids" || !kid() || !authed()) { if (!edit) kids(); }
   else if (h === "") home();
   else if (h === "math") mathHome();
   else if (h === "album") album();
@@ -783,6 +795,54 @@ function album() {
   </main>`;
 }
 
+
+/* ---------- קודים סודיים ----------
+   לכל ילד קוד של 4 ספרות, ולהורים קוד משלהם (לוח הורים ועריכת פרופילים).
+   הקוד נשאל בכל פתיחה של האפליקציה. הקודים מסונכרנים בין המכשירים. */
+let PIN = null, parentsOK = false;
+const authed = () => { try { return sessionStorage.getItem("lomdim:auth") === st.cur; } catch (e) { return true; } };
+const setAuth = id => { try { sessionStorage.setItem("lomdim:auth", id); } catch (e) {} };
+function askPin(o) { PIN = Object.assign({ buf: "", first: null }, o); pinView(""); }
+function requireParent(then) { if (parentsOK) return then(); askPin({ mode: "parent", then: () => { parentsOK = true; then(); } }); }
+function pinView(err) {
+  const k = PIN.kid ? st.kids.find(x => x.id === PIN.kid) : null;
+  const creating = PIN.mode === "parent" ? (!st.ppin || PIN.reset) : !k.pin;
+  const ch = (m, f) => k && k.g === "f" ? f : m;
+  const title = PIN.mode === "parent"
+    ? (creating ? (PIN.first ? "עוד פעם, לאישור" : "קוד הורים חדש") : "קוד הורים")
+    : (creating ? (PIN.first ? "עוד פעם, לאישור" : `${esc(k.name)}, ${ch("בחר", "בחרי")} קוד סודי`) : `הקוד של ${esc(k.name)}`);
+  const sub = creating && !PIN.first ? (PIN.mode === "parent" ? "4 ספרות שרק ההורים יודעים" : "4 ספרות שרק את" + ch("ה", "") + " יודע" + ch("", "ת") + " - לא לספר לאחים!") : "";
+  app.innerHTML = `
+  <div class="band"><div class="wrap pinv">
+    <span class="av">${k ? esc(k.av) : "👨‍👩‍👧"}</span>
+    <h1>${title}</h1>${sub ? `<p>${sub}</p>` : ""}
+    <div class="pdots" id="pd">${[0, 1, 2, 3].map(i => `<i class="${i < PIN.buf.length ? "on" : ""}"></i>`).join("")}</div>
+    <p class="perr">${err}</p>
+    <div class="pad">${["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map(x => `<button data-pin="${x}" class="${x ? "" : "blank"}" ${x ? "" : 'tabindex="-1" aria-hidden="true"'}>${x}</button>`).join("")}</div>
+    <button class="chip" data-act="pincancel" style="margin-top:6px">ביטול</button>
+  </div></div>`;
+}
+function pinKey(x) {
+  if (!PIN) return;
+  if (x === "⌫") PIN.buf = PIN.buf.slice(0, -1);
+  else if (/^\d$/.test(x) && PIN.buf.length < 4) PIN.buf += x;
+  document.querySelectorAll("#pd i").forEach((el, i) => el.classList.toggle("on", i < PIN.buf.length));
+  if (PIN.buf.length < 4) return;
+  const k = PIN.kid ? st.kids.find(y => y.id === PIN.kid) : null;
+  const cur = PIN.mode === "parent" ? (PIN.reset ? "" : st.ppin) : k.pin;
+  const buf = PIN.buf; PIN.buf = "";
+  if (cur) {
+    if (buf === cur) return pinDone();
+    beep(false); pinView("קוד לא נכון, נסו שוב"); const pd = document.getElementById("pd"); pd.classList.add("shake"); return;
+  }
+  if (!PIN.first) { PIN.first = buf; return pinView(""); }
+  if (buf !== PIN.first) { PIN.first = null; beep(false); return pinView("הקודים לא היו שווים - מתחילים מחדש"); }
+  if (PIN.mode === "parent") st.ppin = buf; else k.pin = buf;
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  pushKids(); pinDone();
+}
+function pinDone() { const f = PIN.then; PIN = null; beep(true); f(); }
+
 /* --- kids --- */
 let edit = null;
 function kids() {
@@ -792,7 +852,7 @@ function kids() {
     <div class="bar"><h1 class="ptitle">מי משחק עכשיו?</h1></div>
     <div class="kids">
       ${st.kids.map(k => `<div class="kid"><button class="ed" data-edit="${esc(k.id)}" aria-label="עריכה">✏️</button>
-        <button data-pick="${esc(k.id)}" style="display:grid;justify-items:center;gap:8px;width:100%"><span class="av">${esc(k.av)}</span><b>${esc(k.name)}</b><small>⭐ ${starsOf(k.id)}</small></button></div>`).join("")}
+        <button data-pick="${esc(k.id)}" style="display:grid;justify-items:center;gap:8px;width:100%"><span class="av">${esc(k.av)}</span><b>${esc(k.name)}</b><small>⭐ ${starsOf(k.id)} · ${k.pin ? "🔒" : "🔓 עוד אין קוד"}</small></button></div>`).join("")}
       <button class="kid add" data-edit="new"><span class="av">＋</span><b>ילד חדש</b></button>
     </div>
     <p style="margin-top:28px"><button class="chip" data-go="parents">👨‍👩‍👧 לוח הורים</button></p>
@@ -808,6 +868,8 @@ function kidForm() {
   <main class="wrap">
     <form class="card" id="kf">
       <label class="f">שם<input type="text" id="kn" value="${esc(k.name || "")}" maxlength="20" required></label>
+      <label class="f">קוד סודי (4 ספרות)<input type="text" id="kp" inputmode="numeric" maxlength="4" dir="ltr" value="${esc(k.pin || "")}" placeholder="אם ריק - ${k.g === "f" ? "היא תבחר" : "הוא יבחר"} קוד בכניסה הראשונה"></label>
+      <p class="note" id="kerr" style="color:var(--coral)"></p>
       <div class="f"><span>בן או בת? (בשביל ההוראות במשחק)</span>
         <div class="seg"><button type="button" data-gen="m" aria-pressed="${k.g !== "f"}">בן</button><button type="button" data-gen="f" aria-pressed="${k.g === "f"}">בת</button></div></div>
       <div class="f"><span>דמות</span><div class="avs">${AVS.map(a => `<button type="button" data-av="${a}" aria-pressed="${k.av === a}">${a}</button>`).join("")}</div></div>
@@ -818,8 +880,10 @@ function kidForm() {
   document.getElementById("kf").addEventListener("submit", e => {
     e.preventDefault();
     const name = document.getElementById("kn").value.trim(); if (!name) return;
-    if (k.id) Object.assign(st.kids.find(x => x.id === k.id), { name, g: k.g, av: k.av });
-    else st.kids.push({ id: "k" + Date.now(), name, g: k.g || "m", av: k.av || AVS[0] });
+    const pin = document.getElementById("kp").value.trim();
+    if (pin && !/^\d{4}$/.test(pin)) { document.getElementById("kerr").textContent = "הקוד צריך להיות 4 ספרות"; return; }
+    if (k.id) Object.assign(st.kids.find(x => x.id === k.id), { name, g: k.g, av: k.av, pin });
+    else st.kids.push({ id: "k" + Date.now(), name, g: k.g || "m", av: k.av || AVS[0], pin });
     save(); pushKids(); edit = null; kids();
   });
 }
@@ -1033,6 +1097,7 @@ function stopTimers() { if (R) { clearInterval(R.tick); R = null; } if (M) clear
 
 document.addEventListener("keydown", e => {
   if (e.target.tagName === "INPUT") return;
+  if (PIN) { if (/^\d$/.test(e.key) || e.key === "Backspace") { e.preventDefault(); pinKey(e.key === "Backspace" ? "⌫" : e.key); } return; }
   const k = e.key === "Enter" ? "ok" : e.key === "Backspace" ? "⌫" : e.key;
   if (!/^(\d|\.|ok|⌫)$/.test(k)) return;
   if (R || (M && document.getElementById("ans"))) { e.preventDefault(); mKey(k); }
@@ -1082,6 +1147,7 @@ function parents() {
   </div></div>
   <main class="wrap">
     ${syncCard()}
+    <p style="margin:-6px 0 18px"><button class="chip" style="background:var(--soft);color:var(--ink)" data-act="newppin">🔒 שינוי קוד ההורים</button> <span class="note">את הקודים של הילדים משנים בעריכת הפרופיל (✏️ במסך ״מי משחק עכשיו?״).</span></p>
     <div class="tiles">
       <div class="tile"><b>⭐ ${totalStars()}</b><small>כוכבים בסך הכל</small></div>
       <div class="tile"><b>📒 ${sticks}</b><small>מדבקות פרשה מתוך ${P.length}</small></div>
@@ -1145,9 +1211,10 @@ function celebrateBox(inner) {
 function route() {
   window.speechSynthesis && speechSynthesis.cancel();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === "parents") { stopTimers(); return parents(); }
-  if (h === "kids" || !kid()) return kids();
-  edit = null;
+  PIN = null;
+  if (h === "parents") { stopTimers(); return requireParent(parents); }
+  if (h === "kids" || !kid() || !authed()) return kids();
+  edit = null; parentsOK = false;
   stopTimers();
   if (h === "album") return album();
   if (h === "math") return mathHome();
@@ -1183,14 +1250,17 @@ document.addEventListener("click", e => {
   if (d.key != null) return mKey(d.key);
   if (d.pk) { parKid = d.pk; return parents(); }
   if (d.mopt != null) return mCheck(+d.mopt);
-  if (d.pick) { st.cur = d.pick; save(); return go(""); }
-  if (d.edit) { const k = st.kids.find(x => x.id === d.edit); edit = k ? { ...k } : { g: "m", av: AVS[Math.floor(Math.random() * AVS.length)] }; return kidForm(); }
+  if (d.pin != null) return pinKey(d.pin);
+  if (d.pick) { const id = d.pick; return askPin({ mode: "kid", kid: id, then: () => { st.cur = id; setAuth(id); save(); go(""); } }); }
+  if (d.edit) { const id = d.edit; return requireParent(() => { const k = st.kids.find(x => x.id === id); edit = k ? { ...k } : { g: "m", av: AVS[Math.floor(Math.random() * AVS.length)] }; kidForm(); }); }
   if (d.gen) { edit.g = d.gen; document.querySelectorAll("[data-gen]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gen === d.gen)); return; }
   if (d.av) { edit.av = d.av; document.querySelectorAll("[data-av]").forEach(b => b.setAttribute("aria-pressed", b.dataset.av === d.av)); return; }
   switch (d.act) {
     case "qnext": return quizNext();
     case "mnext": clearTimeout(M.timer); M.i++; return mNextQ();
     case "rgo": return raceGo();
+    case "pincancel": PIN = null; edit = null; return location.hash === "#parents" ? go("kids") : kids();
+    case "newppin": return askPin({ mode: "parent", reset: true, then: () => { toast("קוד ההורים עודכן"); parents(); } });
     case "copyj": { const i = document.getElementById("jl"); const ok = () => { t.textContent = "✓ הועתק"; }; try { navigator.clipboard.writeText(i.value).then(ok, () => i.select()); } catch (e) { i.select(); } return; }
     case "leave": if (SYNC.leave) return syncLeave(); SYNC.leave = true; return parents();
     case "mute": st.mute = !st.mute; save(); t.textContent = st.mute ? "🔇" : "🔔"; return;

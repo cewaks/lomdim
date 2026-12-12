@@ -27,6 +27,13 @@ App (PWA) de aprendizado para crianças, em hebraico. Separado do כוכבי ה�
 ## Painel dos pais (לוח הורים)
 Na tela "מי משחק עכשיו?": estrelas, figurinhas, medalhas, recorde, atividade dos últimos 14 dias, cada tema de matemática com % de acerto recente e marcação "צריך חיזוק", contas da tabuada difíceis, erros recentes com a resposta certa e o progresso da parashá.
 
+## Senhas
+- Cada criança tem um código de 4 dígitos. Na primeira entrada ela mesma escolhe (digitando duas vezes); os pais podem ver/mudar em ✏️.
+- O código é pedido toda vez que o app é aberto e ao trocar de criança.
+- Código dos pais (4 dígitos): protege o לוח הורים e criar/editar/apagar perfis. Criado na primeira vez; muda em לוח הורים → 🔒.
+- Os códigos são sincronizados entre aparelhos. Protegem contra os irmãos, não são segurança forte (ficam no Firebase da família).
+- Esqueceu o código dos pais: apagar o campo `ppin` do documento `families/<família>/app/lomdim` no console do Firebase.
+
 ## Sincronização entre aparelhos
 Usa o **mesmo Firebase e a mesma família do כוכבי היום** — não precisa criar nada nem mudar as regras do Firestore (grava em `families/<família>/app/lomdim` e `app/lomdim-<criança>`, caminho que as regras atuais já permitem).
 - Se o lomdim estiver no mesmo site que o כוכבי היום (`cewaks.github.io/lomdim/`), todo aparelho que já tem o כוכבי היום conectado entra sozinho.
