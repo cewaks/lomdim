@@ -175,6 +175,55 @@ input[type=text]{font:inherit;font-size:18px;min-height:52px;padding:0 16px;bord
 .avs button[aria-pressed=true]{border-color:var(--blue);background:var(--soft)}
 .danger{color:var(--coral);font-weight:500;min-height:44px}
 
+/* nav */
+.nav{display:flex;gap:8px;margin:2px 0 6px}
+.nav button{flex:1;min-height:52px;border-radius:18px;background:#ffffff1f;color:#fff;font-family:var(--f-d);font-size:20px;font-weight:600;max-width:240px}
+.nav button[aria-pressed=true]{background:#fff;color:var(--blue2)}
+
+/* math */
+.mhero{padding:14px 0 4px}
+.mhero h1{font-size:clamp(44px,9vw,64px)}
+.race{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px;background:#ffffff1f;border-radius:var(--r);padding:16px 18px;color:#fff;text-align:start;width:100%}
+.race b{font-family:var(--f-d);font-size:24px;font-weight:600;display:block}
+.race .ic{font-size:40px}
+.race .go{margin-inline-start:auto;background:var(--sun);color:#3a2a00;border-radius:999px;padding:10px 20px;font-family:var(--f-d);font-weight:600;font-size:18px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.tc{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh);display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;text-align:start}
+.tc .gi{grid-row:span 2;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:var(--soft)}
+.tc b{font-family:var(--f-d);font-size:21px;font-weight:600}
+.tc small{color:var(--muted);font-size:14px}
+.tc .stars{grid-column:1/-1;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.tc.medal{border:3px solid var(--sun)}
+.lvls{display:grid;gap:12px}
+.lv{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);text-align:start;min-height:80px}
+.lv .n{width:48px;height:48px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-family:var(--f-d);font-size:22px}
+.lv b{font-family:var(--f-d);font-size:21px;font-weight:600;display:block}
+.lv small{color:var(--muted)}
+.lv .s{margin-inline-start:auto;font-size:28px}
+.lv.done .n{background:var(--sun);color:#3a2a00}
+.eq{font-family:var(--f-d);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qcard .eq{font-size:1.3em}
+.qcard.long h2{font-size:clamp(20px,4.2vw,26px);font-family:var(--f-b);font-weight:500;line-height:1.45}
+.fig{display:grid;place-items:center;margin-top:16px;color:var(--ink)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .12em;font-family:var(--f-d);font-weight:600}
+.fr b{border-bottom:3px solid currentColor;padding:0 .25em;font-weight:inherit}
+.fr i{font-style:normal;padding:0 .25em}
+.frq{direction:ltr;unicode-bidi:isolate;display:inline-flex;align-items:center;gap:.4em;font-size:1.2em;vertical-align:middle}
+.opts.sym{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.sym .opt{justify-content:center;font-size:36px;font-family:var(--f-d)}
+.opts.sym .opt .n{display:none}
+.ansbox{direction:ltr;min-height:72px;border-radius:20px;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;font-family:var(--f-d);font-size:40px;font-weight:600;margin-top:20px;border:3px solid transparent}
+.ansbox.right{border-color:var(--good);background:light-dark(#e3f8ef,#123a2e)}
+.ansbox.wrong{border-color:var(--coral);background:light-dark(#ffe9e9,#40171f)}
+.ansbox:empty::before{content:"?";opacity:.3}
+.pad{direction:ltr;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.pad button{min-height:60px;border-radius:18px;background:var(--card);box-shadow:var(--sh);font-family:var(--f-d);font-size:28px;font-weight:600}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+.pad .ok{grid-column:1/-1;background:var(--blue);color:#fff;box-shadow:0 4px 0 #1d3fc4;font-size:24px}
+.pad .blank{visibility:hidden}
+.timer{font-family:var(--f-d);font-size:44px;font-weight:600;text-align:center}
+.rscore{font-family:var(--f-d);font-size:22px;text-align:center;opacity:.9}
+
 /* celebrate */
 .cel{position:fixed;inset:0;background:#0c1230cc;display:grid;place-items:center;z-index:50;padding:16px}
 .cel .card{text-align:center;display:grid;justify-items:center;gap:12px;padding:30px 26px;max-width:380px;animation:pop .5s}
@@ -194,6 +243,7 @@ input[type=text]{font:inherit;font-size:18px;min-height:52px;padding:0 16px;bord
 <script src="data/4-bamidbar.js"></script>
 <script src="data/5-devarim.js"></script>
 <script src="data/schedule.js"></script>
+<script src="math/topics.js"></script>
 <script>
 {
 const P = window.PARASHOT || [], S = window.SCHEDULE || [];
@@ -222,7 +272,11 @@ const prog = pi => { const a = st.prog[st.cur] = st.prog[st.cur] || {}; return a
 const games = pi => Object.keys(GAMES).filter(k => k === "q" || k === "w" || (P[pi][k] && P[pi][k].length));
 const stars = pi => games(pi).filter(k => prog(pi)[k]).length;
 const level = pi => { const s = stars(pi); return s >= games(pi).length ? 2 : s >= 2 ? 1 : 0; };
-const totalStars = () => P.reduce((n, _, i) => n + stars(i), 0);
+const TOPICS = (window.MATH && window.MATH.topics) || [];
+const mp = (id = st.cur) => { st.math = st.math || {}; return st.math[id] = st.math[id] || {}; };
+const tStars = (t, id) => { const o = mp(id)[t.id] || {}; return [1, 2, 3].filter(l => o[l]).length; };
+const mathStars = id => TOPICS.reduce((n, t) => n + tStars(t, id), 0);
+const totalStars = () => P.reduce((n, _, i) => n + stars(i), 0) + mathStars();
 const stickers = () => P.reduce((n, _, i) => n + (level(i) > 0 ? 1 : 0), 0);
 const bookOf = pi => BOOKS.findIndex(b => pi >= b[1] && pi < b[2]);
 
@@ -290,6 +344,7 @@ function home() {
       ${muteBtn()}
       <button class="chip" data-go="album">📒 האלבום ${stickers()}/${P.length}</button>
     </div>
+    ${nav("p")}
     <section class="hero">
       ${stk(pi, "big")}
       <div>
@@ -595,7 +650,7 @@ function kids() {
     </div>
   </div></div>`;
 }
-function starsOf(id) { const p = st.prog[id] || {}; return Object.values(p).reduce((n, o) => n + Object.keys(o).length, 0); }
+function starsOf(id) { const p = st.prog[id] || {}; return Object.values(p).reduce((n, o) => n + Object.keys(o).length, 0) + mathStars(id); }
 function kidForm() {
   const k = edit;
   app.innerHTML = `
@@ -621,11 +676,213 @@ function kidForm() {
   });
 }
 
+
+/* ---------- חשבון ---------- */
+const nav = cur => `<div class="nav"><button data-go="" aria-pressed="${cur === "p"}">📖 פרשת השבוע</button><button data-go="math" aria-pressed="${cur === "m"}">🔢 חשבון</button></div>`;
+// כיתות שמופיעות במסך החשבון. הנושאים של ד׳ וה׳ כבר מוכנים ב-math/topics.js - מוסיפים כאן כשרוצים.
+const SHOW_GRADES = ["ג"];
+const GRADES = [["ג", "כיתה ג׳"], ["ד", "כיתה ד׳"], ["ה", "כיתה ה׳"]].filter(x => SHOW_GRADES.includes(x[0]));
+const tById = id => TOPICS.find(t => t.id === id);
+const mStarRow = t => [1, 2, 3].map(l => (mp()[t.id] || {})[l] ? "⭐" : "<i>⭐</i>").join("");
+const weakList = () => Object.keys(mp().weak || {});
+
+function mathHome() {
+  const best = mp().race || 0;
+  app.innerHTML = `
+  <div class="band"><div class="wrap">
+    <div class="bar">${meChip()}<span class="chip sun">⭐ ${totalStars()}</span><span class="sp"></span>${muteBtn()}</div>
+    ${nav("m")}
+    <section class="mhero">
+      <h1>חשבון</h1>
+      <p>בכל נושא יש 3 רמות. 8 תשובות נכונות מתוך 10 = כוכב. 3 כוכבים בנושא = מדליה 🏅</p>
+      <button class="race" data-go="m-race"><span class="ic">🏁</span><span><b>מרוץ לוח הכפל</b><small>כמה תרגילים אפשר לפתור בדקה?${best ? " השיא שלך: " + best : ""}</small></span><span class="go">יאללה!</span></button>
+    </section>
+  </div></div>
+  <main class="wrap">
+    ${GRADES.map(([gr, name]) => `<section class="sec"><h2>${name}</h2><div class="tgrid">${TOPICS.filter(t => t.gr === gr).map(t => `
+      <button class="tc ${tStars(t) === 3 ? "medal" : ""}" data-go="m-${t.id}"><span class="gi">${t.i}</span><b>${t.t}</b><small>${t.d}</small>
+      <span class="stars"><span>${mStarRow(t)}</span>${tStars(t) === 3 ? "<span>🏅</span>" : ""}</span></button>`).join("")}</div></section>`).join("")}
+  </main>`;
+}
+
+function mathTopic(t) {
+  const o = mp()[t.id] || {}, nextL = [1, 2, 3].find(l => !o[l]) || 3;
+  app.innerHTML = `
+  <div class="band"><div class="wrap">
+    ${topBar("math", t.i + " " + t.t)}
+    <p>${t.d}. ${tStars(t) === 3 ? "יש לך מדליה בנושא הזה! 🏅" : g("בחר", "בחרי") + " רמה - כדאי להתחיל מרמה " + nextL + "."}</p>
+  </div></div>
+  <main class="wrap qwrap"><div class="lvls">
+    ${[1, 2, 3].map(l => `<button class="lv ${o[l] ? "done" : ""}" data-go="m-${t.id}-${l}"><span class="n">${l}</span><span><b>רמה ${l}</b><small>${t.lv[l - 1]}</small></span><span class="s">${o[l] ? "⭐" : l === nextL ? "←" : ""}</span></button>`).join("")}
+    ${t.race ? `<button class="lv" data-go="m-race"><span class="n">🏁</span><span><b>מרוץ לוח הכפל</b><small>דקה אחת, כמה שיותר תרגילים</small></span></button>` : ""}
+  </div></main>`;
+}
+
+let M = null;
+const ctx = () => ({ name: esc(kid().name), g: kid().g, weak: weakList() });
+function mStart(t, l) {
+  M = { t, l, i: 0, score: 0, res: [], n: 10, q: null, input: "", done: false };
+  mNextQ();
+}
+function mNextQ() {
+  clearTimeout(M.timer);
+  if (M.i >= M.n) return mEnd();
+  let q; for (let k = 0; k < 20; k++) { q = M.t.gen(M.l, ctx()); if (!M.last || q.text !== M.last) break; }
+  M.last = q.text; M.q = q; M.input = ""; M.done = false;
+  mRender();
+}
+function mRender() {
+  const { t, q, i, n } = M;
+  const sym = q.type === "choice" && q.opts.every(o => o.length <= 5);
+  app.innerHTML = `
+  <div class="band"><div class="wrap qwrap">
+    ${topBar("m-" + t.id, "")}
+    <div class="dots">${Array.from({ length: n }, (_, j) => `<span class="${j < i ? (M.res[j] ? "ok" : "no") : j === i ? "cur" : ""}"></span>`).join("")}</div>
+    <div class="qcard ${q.long ? "long" : ""}" style="display:block"><h2>${q.text}</h2>${q.fig ? `<div class="fig">${q.fig}</div>` : ""}</div>
+  </div></div>
+  <main class="wrap qwrap">
+    ${q.type === "choice"
+      ? `<div class="opts ${sym ? "sym" : ""}">${q.opts.map((o, j) => `<button class="opt" data-mopt="${j}"><span class="n">${"אבג"[j]}</span>${o}</button>`).join("")}</div>`
+      : `<div class="ansbox" id="ans">${esc(M.input)}</div>${padHtml(q.dot)}`}
+    <div class="next" id="next"></div>
+  </main>`;
+}
+const padHtml = dot => `<div class="pad">${["7", "8", "9", "4", "5", "6", "1", "2", "3", dot ? "." : "", "0", "⌫"].map(k => `<button data-key="${k}" class="${k ? "" : "blank"}" ${k ? "" : 'tabindex="-1" aria-hidden="true"'}>${k}</button>`).join("")}<button class="ok" data-key="ok">בדיקה ✓</button></div>`;
+const same = (a, b) => a.trim() !== "" && Math.abs(parseFloat(a) - parseFloat(b)) < 1e-9;
+
+function noteFact(key, ok) {
+  if (!key) return;
+  const w = mp().weak = mp().weak || {};
+  if (!ok) w[key] = Math.min(6, (w[key] || 0) + 2);
+  else if (w[key] && --w[key] <= 0) delete w[key];
+}
+function mKey(k) {
+  if (R) return R.on ? raceKey(k) : undefined;
+  if (!M || M.done || M.q.type !== "num") return;
+  if (k === "ok") return mCheck();
+  if (k === "⌫") M.input = M.input.slice(0, -1);
+  else if (k === "." ) { if (M.q.dot && !M.input.includes(".")) M.input = (M.input || "0") + "."; }
+  else if (M.input.length < 8) M.input += k;
+  const box = document.getElementById("ans"); if (box) box.textContent = M.input;
+}
+function mCheck(j) {
+  const q = M.q; if (M.done) return;
+  let ok;
+  if (q.type === "choice") ok = q.opts[j] === q.ans;
+  else { if (!M.input) return; ok = same(M.input, q.ans); }
+  M.done = true; M.res.push(ok); if (ok) M.score++;
+  noteFact(q.key, ok); save();
+  beep(ok);
+  if (q.type === "choice") document.querySelectorAll("[data-mopt]").forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add("right"); else if (k === j) b.classList.add("wrong"); });
+  else { const box = document.getElementById("ans"); box.classList.add(ok ? "right" : "wrong"); if (!ok) box.innerHTML = `<span><s style="opacity:.5">${esc(M.input)}</s> ← ${q.ans}</span>`; }
+  const praise = shuffle(["כל הכבוד!", "מצוין!", "נכון!", "יופי!", g("אלוף!", "אלופה!")])[0];
+  document.getElementById("next").innerHTML = `<span class="fb ${ok ? "ok" : "no"}">${ok ? praise : "התשובה הנכונה: " + q.ans}</span><button class="btn" data-act="mnext">${M.i + 1 < M.n ? "הבא ←" : "סיום ←"}</button>`;
+  if (ok) M.timer = setTimeout(() => { M.i++; mNextQ(); }, 1000);
+}
+function mEnd() {
+  const { t, l, score, n } = M, pass = score >= 8;
+  const o = mp()[t.id] = mp()[t.id] || {}, hadMedal = tStars(t) === 3;
+  if (pass) { o[l] = 1; save(); }
+  const medal = pass && !hadMedal && tStars(t) === 3;
+  app.innerHTML = `
+  <div class="band"><div class="wrap qwrap">
+    ${topBar("m-" + t.id, "")}
+    <div class="result"><div class="big">${pass ? "⭐" : "💪"}</div><h2>${score} מתוך ${n}</h2>
+    <p>${pass ? (score === n ? "מושלם! " + g("אלוף", "אלופה") + "!" : "קיבלת כוכב ברמה " + l + "!") : `צריך 8 תשובות נכונות לכוכב. ${g("נסה", "נסי")} שוב!`}</p></div>
+  </div></div>
+  <main class="wrap qwrap"><div class="row">
+    <button class="btn alt" data-go="m-${t.id}-${l}">🔄 עוד פעם</button>
+    ${pass && l < 3 ? `<button class="btn" data-go="m-${t.id}-${l + 1}">לרמה ${l + 1} ←</button>` : `<button class="btn" data-go="m-${t.id}">חזרה לנושא</button>`}
+  </div></main>`;
+  if (medal) celebrateBox(`<div class="stk l2" style="--s:150px"><span class="e">🏅</span></div><h2>מדליה חדשה!</h2><p>סיימת את כל הרמות ב${t.t}</p>`);
+}
+
+/* --- מרוץ לוח הכפל --- */
+let R = null;
+function raceIntro() {
+  R = null; M = null;
+  const best = mp().race || 0;
+  app.innerHTML = `
+  <div class="band"><div class="wrap qwrap">
+    ${topBar("math", "🏁 מרוץ לוח הכפל")}
+    <div class="result"><div class="big">⏱️</div><h2>דקה אחת!</h2><p>${g("פתור", "פתרי")} כמה שיותר תרגילים. התשובה נבדקת לבד ברגע שמקלידים את כל הספרות.</p>${best ? `<p>השיא שלך: <b>${best}</b></p>` : ""}</div>
+  </div></div>
+  <main class="wrap qwrap"><div class="row"><button class="btn" data-act="rgo" style="min-height:64px;font-size:26px;padding:0 40px">מתחילים!</button></div></main>`;
+}
+function raceGo() {
+  R = { on: true, end: Date.now() + 60000, score: 0, miss: 0, input: "" };
+  raceQ();
+  R.tick = setInterval(() => {
+    const left = Math.max(0, Math.ceil((R.end - Date.now()) / 1000));
+    const el = document.getElementById("timer"); if (el) el.textContent = left;
+    if (left <= 0) raceEnd();
+  }, 250);
+}
+function raceQ() {
+  const t = tById("table"); R.q = t.gen(2, ctx()); R.input = "";
+  const left = Math.max(0, Math.ceil((R.end - Date.now()) / 1000));
+  app.innerHTML = `
+  <div class="band"><div class="wrap qwrap">
+    ${topBar("math", "")}
+    <div class="timer" id="timer">${left}</div>
+    <p class="rscore">✅ ${R.score} &nbsp; ❌ ${R.miss}</p>
+    <div class="qcard" style="display:block;margin-top:10px"><h2 style="text-align:center">${R.q.text}</h2></div>
+  </div></div>
+  <main class="wrap qwrap"><div class="ansbox" id="ans"></div>${padHtml(false)}</main>`;
+}
+function raceKey(k) {
+  if (!R || !R.on) return;
+  if (k === "⌫") R.input = R.input.slice(0, -1);
+  else if (k === "ok") { if (R.input) return raceCheck(); }
+  else if (/\d/.test(k) && R.input.length < 3) R.input += k;
+  const box = document.getElementById("ans"); if (box) box.textContent = R.input;
+  if (R.input.length >= R.q.ans.length) raceCheck();
+}
+function raceCheck() {
+  const ok = R.input === R.q.ans;
+  noteFact(R.q.key, ok);
+  if (ok) R.score++; else R.miss++;
+  beep(ok);
+  const box = document.getElementById("ans"); if (box) { box.classList.add(ok ? "right" : "wrong"); if (!ok) box.textContent = R.q.ans; }
+  R.on = false;
+  setTimeout(() => { if (R && Date.now() < R.end) { R.on = true; raceQ(); } }, ok ? 250 : 900);
+}
+function raceEnd() {
+  if (!R) return;
+  clearInterval(R.tick);
+  const { score, miss } = R, prev = mp().race || 0, rec = score > prev;
+  R = null;
+  if (rec) mp().race = score;
+  save();
+  app.innerHTML = `
+  <div class="band"><div class="wrap qwrap">
+    ${topBar("math", "")}
+    <div class="result"><div class="big">${rec ? "🏆" : "⏱️"}</div><h2>${score} תרגילים נכונים!</h2>
+    <p>${rec ? (prev ? `שיא חדש! (השיא הקודם: ${prev})` : "זה השיא הראשון שלך!") : `השיא שלך: ${prev}`}${miss ? ` · ${miss} טעויות - הן יחזרו בתרגול כדי שתזכרו אותן` : ""}</p></div>
+  </div></div>
+  <main class="wrap qwrap"><div class="row">
+    <button class="btn" data-act="rgo">🔄 עוד מרוץ</button>
+    <button class="btn alt" data-go="math">חזרה לחשבון</button>
+  </div></main>`;
+  if (rec && prev) celebrateBox(`<div class="stk l2" style="--s:150px"><span class="e">🏆</span></div><h2>שיא חדש!</h2><p>${score} תרגילים בדקה</p>`);
+}
+function stopTimers() { if (R) { clearInterval(R.tick); R = null; } if (M) clearTimeout(M.timer); }
+
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT") return;
+  const k = e.key === "Enter" ? "ok" : e.key === "Backspace" ? "⌫" : e.key;
+  if (!/^(\d|\.|ok|⌫)$/.test(k)) return;
+  if (R || (M && document.getElementById("ans"))) { e.preventDefault(); mKey(k); }
+});
+
 /* --- celebration --- */
 function celebrate(pi) {
   const l = level(pi);
+  celebrateBox(`${stk(pi)}<h2>${l === 2 ? "המדבקה מנצנצת!" : "מדבקה חדשה!"}</h2><p>${P[pi].n} - ${P[pi].stl}</p>`);
+}
+function celebrateBox(inner) {
   const d = document.createElement("div"); d.className = "cel";
-  d.innerHTML = `<div class="card">${stk(pi)}<h2>${l === 2 ? "המדבקה מנצנצת!" : "מדבקה חדשה!"}</h2><p>${P[pi].n} - ${P[pi].stl}</p><button class="btn" data-act="close">יש! 🎉</button></div>`;
+  d.innerHTML = `<div class="card">${inner}<button class="btn" data-act="close">יש! 🎉</button></div>`;
   document.body.appendChild(d);
   const cols = ["#ffc533", "#ff5d5d", "#2d5bff", "#17a970", "#a259ff"];
   for (let i = 0; i < 40; i++) {
@@ -643,7 +900,12 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === "kids" || !kid()) return kids();
   edit = null;
+  stopTimers();
   if (h === "album") return album();
+  if (h === "math") return mathHome();
+  if (h === "m-race") return raceIntro();
+  const mm = h.match(/^m-([a-z]+)(?:-([123]))?$/);
+  if (mm && tById(mm[1])) return mm[2] ? mStart(tById(mm[1]), +mm[2]) : mathTopic(tById(mm[1]));
   const m = h.match(/^p(\d+)(?:-(q|who|ord|w|sh))?$/);
   if (m && P[+m[1]]) {
     const pi = +m[1], k = m[2];
@@ -670,12 +932,16 @@ document.addEventListener("click", e => {
   if (d.book != null) { bookSel = +d.book; return home(); }
   if (d.opt != null) return quizPick(+d.opt);
   if (d.ord != null) return orderPick(+d.ord, t);
+  if (d.key != null) return mKey(d.key);
+  if (d.mopt != null) return mCheck(+d.mopt);
   if (d.pick) { st.cur = d.pick; save(); return go(""); }
   if (d.edit) { const k = st.kids.find(x => x.id === d.edit); edit = k ? { ...k } : { g: "m", av: AVS[Math.floor(Math.random() * AVS.length)] }; return kidForm(); }
   if (d.gen) { edit.g = d.gen; document.querySelectorAll("[data-gen]").forEach(b => b.setAttribute("aria-pressed", b.dataset.gen === d.gen)); return; }
   if (d.av) { edit.av = d.av; document.querySelectorAll("[data-av]").forEach(b => b.setAttribute("aria-pressed", b.dataset.av === d.av)); return; }
   switch (d.act) {
     case "qnext": return quizNext();
+    case "mnext": clearTimeout(M.timer); M.i++; return mNextQ();
+    case "rgo": return raceGo();
     case "mute": st.mute = !st.mute; save(); t.textContent = st.mute ? "🔇" : "🔔"; return;
     case "close": return t.closest(".cel").remove();
     case "cancel": edit = null; return kids();

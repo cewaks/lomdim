@@ -15,12 +15,20 @@ App (PWA) de aprendizado para crianças, em hebraico. Separado do כוכבי ה�
 - Perfis por criança (nome, menino/menina para o texto das instruções, avatar). Começa com חיים e מעין.
 - O progresso fica salvo no próprio aparelho (localStorage).
 
+## Matemática (חשבון)
+- Por enquanto aparecem só os temas da **3ª série (כיתה ג׳)**: חיבור וחיסור, לוח הכפל, חילוק, ערך המקום, בעיות מילוליות.
+- Cada tema tem 3 níveis com 10 exercícios gerados na hora. Acertar 8 ou mais dá ⭐, e as 3 estrelas de um tema dão uma 🏅.
+- Teclado numérico na tela (ou o teclado do computador).
+- 🏁 **מרוץ לוח הכפל**: 1 minuto, com recorde por criança. As contas da tabuada que a criança erra voltam com mais frequência.
+- Os problemas com texto às vezes usam o nome da própria criança, no masculino ou no feminino.
+- Os temas da 4ª e 5ª séries (frações, decimais, área etc.) já estão prontos em `math/topics.js`. Para mostrar, é só acrescentar a série em `SHOW_GRADES` no `index.html`.
+
 ## Estrutura
 - `index.html`: o app inteiro (telas, jogos, estilos).
 - `data/1-bereshit.js` … `data/5-devarim.js`: conteúdo de cada parashá. Para corrigir ou acrescentar uma pergunta, basta editar o arquivo do livro.
 - `data/schedule.js`: datas das parashiot.
+- `math/topics.js`: geradores de exercícios de matemática.
 - `sw.js`: funciona sem internet. **Subir o número de `CACHE` a cada mudança.**
 
 ## Próximos passos
-- Matemática (3ª a 5ª série, currículo de Israel) no mesmo app.
 - Sincronizar o progresso entre aparelhos (opcional).
