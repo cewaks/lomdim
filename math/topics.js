@@ -16,15 +16,34 @@
   const CMP = ["&gt;", "&lt;", "="];
 
   // ---- ציורים ----
-  function pie(k, n) {
+  function pie(k, n, size = 170) {
     const r = 70, c = 80; let s = "";
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
       const x0 = c + r * Math.cos(a0), y0 = c + r * Math.sin(a0), x1 = c + r * Math.cos(a1), y1 = c + r * Math.sin(a1);
       s += `<path d="M${c},${c} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${n === 1 ? 1 : 0} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${i < k ? "#ffc533" : "var(--card)"}" stroke="#f0a400" stroke-width="3"/>`;
     }
-    return `<svg viewBox="0 0 160 160" width="170" height="170" role="img" aria-label="עיגול מחולק">${s}</svg>`;
+    return `<svg viewBox="0 0 160 160" width="${size}" height="${size}" role="img" aria-label="עיגול מחולק">${s}</svg>`;
   }
+  function clock(h, m) {
+    const c = 90; let s = `<circle cx="${c}" cy="${c}" r="84" fill="var(--card)" stroke="#2d5bff" stroke-width="6"/>`;
+    for (let i = 0; i < 60; i++) {
+      const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 70 : 75;
+      s += `<line x1="${(c + r1 * Math.sin(a)).toFixed(1)}" y1="${(c - r1 * Math.cos(a)).toFixed(1)}" x2="${(c + 80 * Math.sin(a)).toFixed(1)}" y2="${(c - 80 * Math.cos(a)).toFixed(1)}" stroke="currentColor" stroke-width="${big ? 3 : 1}" opacity="${big ? .8 : .35}"/>`;
+    }
+    for (let n = 1; n <= 12; n++) { const a = n * 30 * Math.PI / 180; s += `<text x="${(c + 58 * Math.sin(a)).toFixed(1)}" y="${(c - 58 * Math.cos(a) + 7).toFixed(1)}" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor">${n}</text>`; }
+    const ha = ((h % 12) + m / 60) * 30 * Math.PI / 180, ma = m * 6 * Math.PI / 180;
+    s += `<line x1="${c}" y1="${c}" x2="${(c + 38 * Math.sin(ha)).toFixed(1)}" y2="${(c - 38 * Math.cos(ha)).toFixed(1)}" stroke="#ff5d5d" stroke-width="8" stroke-linecap="round"/>`;
+    s += `<line x1="${c}" y1="${c}" x2="${(c + 64 * Math.sin(ma)).toFixed(1)}" y2="${(c - 64 * Math.cos(ma)).toFixed(1)}" stroke="#2d5bff" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<circle cx="${c}" cy="${c}" r="6" fill="currentColor"/>`;
+    return `<svg viewBox="0 0 180 180" width="200" height="200" role="img" aria-label="שעון">${s}</svg>`;
+  }
+  const HW = ["", "אחת", "שתיים", "שלוש", "ארבע", "חמש", "שש", "שבע", "שמונה", "תשע", "עשר", "אחת עשרה", "שתים עשרה"];
+  const h12 = h => ((h - 1 + 120) % 12) + 1;
+  const tm = (h, m) => `<bdi dir="ltr" class="eq">${h12(h)}:${String(m).padStart(2, "0")}</bdi>`;
+  const tw = (h, m) => m === 0 ? `${HW[h12(h)]} בדיוק` : m === 30 ? `${HW[h12(h)]} וחצי` : m === 15 ? `${HW[h12(h)]} ורבע` : `רבע ל${HW[h12(h + 1)]}`;
+  const FRN = { 2: "חצי", 3: "שליש", 4: "רבע" };
+
   function rect(w, h, unit) {
     const sc = 200 / Math.max(w, h), W = Math.max(40, w * sc), H = Math.max(40, h * sc);
     return `<svg viewBox="-60 -34 ${W + 120} ${H + 70}" width="${Math.min(320, W + 120)}" role="img" aria-label="מלבן">
@@ -118,6 +137,52 @@
         }
         let m = Math.random() < 0.15 ? n : Math.max(1, n + pick([-1, 1]) * pick([1, 10, 100, Math.pow(10, digits - 2)]));
         return { text: `איזה סימן מתאים? ${eq(N(n) + " ◯ " + N(m))}`, ans: cmp(n, m), type: "choice", opts: CMP };
+      }
+    },
+    {
+      id: "clock", gr: "ג", i: "🕒", t: "השעון", d: "קוראים שעון עם מחוגים",
+      lv: ["שעות שלמות וחצאי שעות", "ורבע, רבע ל...", "כל 5 דקות, ומה תהיה השעה?"],
+      gen(l) {
+        const h = R(1, 12);
+        if (l === 1) {
+          const m = pick([0, 30]), ans = tm(h, m);
+          const opts = uniq(ans, () => { const t = R(0, 2); return t === 0 ? tm(h + pick([1, -1]), m) : t === 1 ? tm(h, 30 - m) : tm(m / 5 || 12, (h * 5) % 60); });
+          return { text: "מה השעה?", fig: clock(h, m), ans, type: "choice", opts };
+        }
+        if (l === 2) {
+          const m = pick([15, 45, 15, 45, 0, 30]), ans = tw(h, m);
+          const opts = uniq(ans, () => { const t = R(0, 2); return t === 0 ? tw(h + pick([1, -1]), m) : t === 1 ? tw(h, pick([0, 15, 30, 45].filter(x => x !== m))) : tw(h + 1, m === 45 ? 15 : 45); });
+          return { text: "מה השעה?", fig: clock(h, m), ans, type: "choice", opts };
+        }
+        if (Math.random() < 0.5) {
+          const m = 5 * R(1, 11), ans = tm(h, m);
+          const opts = uniq(ans, () => { const t = R(0, 2); return t === 0 ? tm(h + pick([1, -1]), m) : t === 1 ? tm(h, (m + pick([5, 55, 30])) % 60) : tm(m / 5, (h * 5) % 60); });
+          return { text: "מה השעה?", fig: clock(h, m), ans, type: "choice", opts };
+        }
+        const m = pick([0, 15, 30, 45]), d = pick([15, 30, 60, 90, 120, 45]);
+        const dn = { 15: "רבע שעה", 30: "חצי שעה", 45: "45 דקות", 60: "שעה", 90: "שעה וחצי", 120: "שעתיים" }[d];
+        const at = x => { const tot = h * 60 + m + x; return tm(Math.floor(tot / 60), tot % 60); };
+        const opts = uniq(at(d), () => at(d + pick([-15, 15, -60, 60, 30])));
+        return { text: `השעון מראה מה השעה עכשיו. מה תהיה השעה בעוד ${dn}?`, fig: clock(h, m), ans: at(d), type: "choice", opts, long: true };
+      }
+    },
+    {
+      id: "half", gr: "ג", i: "🍰", t: "שברים פשוטים", d: "חצי, שליש, רבע ועוד",
+      lv: ["חצי, שליש ורבע", "איזה חלק צבוע?", "חצי, שליש ורבע מכמות"],
+      gen(l) {
+        if (l === 1) {
+          const n = pick([2, 3, 4]), t = R(0, 2), all = [2, 3, 4];
+          if (t === 0) return { text: "איזה חלק מהפיצה צבוע?", fig: pie(1, n), ans: fr(1, n), type: "choice", opts: shuffle(all.map(x => fr(1, x))) };
+          if (t === 1) return { text: `באיזו פיצה צבוע <b>${FRN[n]}</b>?`, ans: pie(1, n, 96), type: "choice", opts: shuffle(all.map(x => pie(1, x, 96))), pics: true };
+          return { text: `איך כותבים <b>${FRN[n]}</b> במספרים?`, ans: fr(1, n), type: "choice", opts: shuffle(all.map(x => fr(1, x))) };
+        }
+        if (l === 2) {
+          const n = pick([2, 3, 4, 5, 6, 8]), k = R(1, n - 1);
+          const opts = uniq(fr(k, n), () => { const t = R(0, 2); return t === 0 ? fr(n - k === k ? (k + 1 < n ? k + 1 : k - 1) : n - k, n) : t === 1 ? fr(k, n + 1) : fr(k + 1 < n ? k + 1 : 1, n); });
+          return { text: "איזה חלק מהפיצה צבוע בצהוב?", fig: pie(k, n), ans: fr(k, n), type: "choice", opts };
+        }
+        const n = pick([2, 2, 3, 4]), q = R(2, n === 2 ? 25 : 10);
+        return { text: `כמה זה <b>${FRN[n]}</b> מ-${n * q}?`, ans: String(q), type: "num" };
       }
     },
     {

@@ -62,7 +62,7 @@ p{margin:0}
 .pill.on{background:#fff;color:var(--blue2)}
 
 /* main */
-main{padding:24px 0 60px}
+main,main.wrap{padding-top:24px;padding-bottom:60px}
 .sec{margin-top:28px}
 .sec h2{font-size:28px;margin-bottom:12px}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
@@ -224,6 +224,39 @@ input[type=text]{font:inherit;font-size:18px;min-height:52px;padding:0 16px;bord
 .timer{font-family:var(--f-d);font-size:44px;font-weight:600;text-align:center}
 .rscore{font-family:var(--f-d);font-size:22px;text-align:center;opacity:.9}
 
+.again{display:inline-block;background:var(--sun);color:#3a2a00;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:500;margin-bottom:8px}
+.opts.pics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.pics .opt{justify-content:center;padding:10px}
+.opts.pics .opt .n{display:none}
+.opts.pics svg{width:100%;height:auto;max-width:110px}
+
+/* parents */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.tile{background:var(--card);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.tile b{display:block;font-family:var(--f-d);font-size:36px;font-weight:600;line-height:1.1}
+.tile small{color:var(--muted)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;align-items:end;height:150px;background:var(--card);border-radius:var(--r);padding:14px 14px 0;box-shadow:var(--sh)}
+.days div{display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center;font-size:13px;color:var(--muted)}
+.days i{align-self:end;display:block;background:var(--blue);border-radius:6px 6px 0 0;min-height:3px}
+.days .z i{background:var(--line)}
+.days span{padding:4px 0 8px}
+.trow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.trow:last-child{border-bottom:0}
+.trow.h{font-size:14px;color:var(--muted);padding-block:8px}
+.tlist{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:500;white-space:nowrap}
+.tag.bad{background:light-dark(#ffe1e1,#4a1a22);color:light-dark(#b4232b,#ffb3b3)}
+.tag.good{background:light-dark(#dcf5ea,#123a2e);color:light-dark(#0c7a4f,#8ee6bf)}
+.tag.none{background:var(--soft);color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.facts span{background:var(--card);box-shadow:var(--sh);border-radius:12px;padding:6px 12px;font-family:var(--f-d);font-weight:600;direction:ltr}
+.mis{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.mis:last-child{border-bottom:0}
+.mis .fg svg{width:64px;height:64px}
+.mis small{color:var(--muted)}
+.note{color:var(--muted);font-size:15px;margin-top:8px}
+@media(max-width:560px){.trow{grid-template-columns:minmax(0,1fr) auto}.trow .c2,.trow .c3{display:none}.trow.h{display:none}}
+
 /* celebrate */
 .cel{position:fixed;inset:0;background:#0c1230cc;display:grid;place-items:center;z-index:50;padding:16px}
 .cel .card{text-align:center;display:grid;justify-items:center;gap:12px;padding:30px 26px;max-width:380px;animation:pop .5s}
@@ -267,6 +300,8 @@ if (!st || !Array.isArray(st.kids)) st = { kids: [{ id: "k1", name: "חיים", 
 st.prog = st.prog || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const kid = () => st.kids.find(k => k.id === st.cur);
+// פעילות יומית לכל ילד (בשביל לוח ההורים)
+function tick() { const d = st.days = st.days || {}, k = d[st.cur] = d[st.cur] || {}, t = todayStr(); k[t] = (k[t] || 0) + 1; }
 const g = (m, f) => (kid() && kid().g === "f") ? f : m;
 const prog = pi => { const a = st.prog[st.cur] = st.prog[st.cur] || {}; return a[pi] = a[pi] || {}; };
 const games = pi => Object.keys(GAMES).filter(k => k === "q" || k === "w" || (P[pi][k] && P[pi][k].length));
@@ -417,6 +452,7 @@ function quizPick(j) {
   const it = Q.items[Q.i], ok = it.opts[j] === it.a;
   if (Q.res.length > Q.i) return;
   Q.res.push(ok); if (ok) Q.score++;
+  tick(); save();
   beep(ok);
   document.querySelectorAll(".opt").forEach((b, k) => {
     b.disabled = true;
@@ -476,7 +512,7 @@ function order() {
 }
 function orderPick(i, btn) {
   if (i === O.next) {
-    beep(true); O.next++;
+    beep(true); O.next++; tick(); save();
     if (O.next >= P[O.pi].ord.length) {
       const up = markDone(O.pi, "ord");
       return result(O.pi, "ord", true, "הסיפור מסודר!", O.miss ? `קיבלת כוכב! (${O.miss} ניסיונות לא נכונים בדרך)` : "בלי אף טעות! " + g("אלוף", "אלופה") + "!", up);
@@ -566,7 +602,7 @@ function tryWord(cells) {
     if (!byText) return false;
     W.found[byText.w] = 1;
   } else W.found[hit.w] = 1;
-  beep(true);
+  beep(true); tick(); save();
   if (Object.keys(W.found).length === W.placed.length) {
     const up = markDone(W.pi, "w");
     setTimeout(() => result(W.pi, "w", true, "מצאת את כל המילים!", "קיבלת כוכב!", up), 500);
@@ -648,6 +684,7 @@ function kids() {
         <button data-pick="${esc(k.id)}" style="display:grid;justify-items:center;gap:8px;width:100%"><span class="av">${esc(k.av)}</span><b>${esc(k.name)}</b><small>⭐ ${starsOf(k.id)}</small></button></div>`).join("")}
       <button class="kid add" data-edit="new"><span class="av">＋</span><b>ילד חדש</b></button>
     </div>
+    <p style="margin-top:28px"><button class="chip" data-go="parents">👨‍👩‍👧 לוח הורים</button></p>
   </div></div>`;
 }
 function starsOf(id) { const p = st.prog[id] || {}; return Object.values(p).reduce((n, o) => n + Object.keys(o).length, 0) + mathStars(id); }
@@ -721,28 +758,35 @@ function mathTopic(t) {
 let M = null;
 const ctx = () => ({ name: esc(kid().name), g: kid().g, weak: weakList() });
 function mStart(t, l) {
-  M = { t, l, i: 0, score: 0, res: [], n: 10, q: null, input: "", done: false };
+  M = { t, l, i: 0, score: 0, res: [], n: 10, q: null, input: "", done: false, used: [] };
   mNextQ();
 }
 function mNextQ() {
   clearTimeout(M.timer);
   if (M.i >= M.n) return mEnd();
-  let q; for (let k = 0; k < 20; k++) { q = M.t.gen(M.l, ctx()); if (!M.last || q.text !== M.last) break; }
+  let q = null;
+  // תרגול מותאם: לפעמים חוזרים על תרגיל שהילד טעה בו בעבר
+  const rev = (mp().review || []).filter(r => r.t === M.t.id && r.l <= M.l && !M.used.includes(r.id));
+  if (rev.length && M.i > 0 && Math.random() < 0.35) {
+    const r = rev[Math.floor(Math.random() * rev.length)]; M.used.push(r.id);
+    q = Object.assign({}, r.q, { rid: r.id }); if (q.opts) q.opts = shuffle(q.opts);
+  }
+  if (!q) for (let k = 0; k < 20; k++) { q = M.t.gen(M.l, ctx()); if (!M.last || q.text !== M.last) break; }
   M.last = q.text; M.q = q; M.input = ""; M.done = false;
   mRender();
 }
 function mRender() {
   const { t, q, i, n } = M;
-  const sym = q.type === "choice" && q.opts.every(o => o.length <= 5);
+  const sym = q.type === "choice" && q.opts.every(o => o.length <= 5), pics = q.type === "choice" && q.opts.every(o => o.startsWith("<svg"));
   app.innerHTML = `
   <div class="band"><div class="wrap qwrap">
     ${topBar("m-" + t.id, "")}
     <div class="dots">${Array.from({ length: n }, (_, j) => `<span class="${j < i ? (M.res[j] ? "ok" : "no") : j === i ? "cur" : ""}"></span>`).join("")}</div>
-    <div class="qcard ${q.long ? "long" : ""}" style="display:block"><h2>${q.text}</h2>${q.fig ? `<div class="fig">${q.fig}</div>` : ""}</div>
+    <div class="qcard ${q.long ? "long" : ""}" style="display:block">${q.rid ? `<span class="again">🔁 ${g("טעית", "טעית")} כאן בפעם הקודמת - ${g("נסה", "נסי")} שוב</span>` : ""}<h2>${q.text}</h2>${q.fig ? `<div class="fig">${q.fig}</div>` : ""}</div>
   </div></div>
   <main class="wrap qwrap">
     ${q.type === "choice"
-      ? `<div class="opts ${sym ? "sym" : ""}">${q.opts.map((o, j) => `<button class="opt" data-mopt="${j}"><span class="n">${"אבג"[j]}</span>${o}</button>`).join("")}</div>`
+      ? `<div class="opts ${sym ? "sym" : pics ? "pics" : ""}">${q.opts.map((o, j) => `<button class="opt" data-mopt="${j}"><span class="n">${"אבג"[j]}</span>${o}</button>`).join("")}</div>`
       : `<div class="ansbox" id="ans">${esc(M.input)}</div>${padHtml(q.dot)}`}
     <div class="next" id="next"></div>
   </main>`;
@@ -755,6 +799,14 @@ function noteFact(key, ok) {
   const w = mp().weak = mp().weak || {};
   if (!ok) w[key] = Math.min(6, (w[key] || 0) + 2);
   else if (w[key] && --w[key] <= 0) delete w[key];
+}
+// סטטיסטיקה לכל נושא + רשימת טעויות לחזרה
+function noteStat(tid, l, q, ok) {
+  const S = mp().stats = mp().stats || {}, o = S[tid] = S[tid] || { n: 0, ok: 0, r: "" };
+  o.n++; if (ok) o.ok++; o.r = (o.r + (ok ? "1" : "0")).slice(-20); o.last = todayStr();
+  const rv = mp().review = mp().review || [];
+  if (q.rid) { const r = rv.find(x => x.id === q.rid); if (r) { if (ok) rv.splice(rv.indexOf(r), 1); else r.miss = (r.miss || 1) + 1; } }
+  else if (!ok) { const c = Object.assign({}, q); delete c.rid; rv.push({ id: "r" + Date.now(), t: tid, l, q: c, d: todayStr(), miss: 1 }); if (rv.length > 25) rv.shift(); }
 }
 function mKey(k) {
   if (R) return R.on ? raceKey(k) : undefined;
@@ -771,12 +823,12 @@ function mCheck(j) {
   if (q.type === "choice") ok = q.opts[j] === q.ans;
   else { if (!M.input) return; ok = same(M.input, q.ans); }
   M.done = true; M.res.push(ok); if (ok) M.score++;
-  noteFact(q.key, ok); save();
+  noteFact(q.key, ok); noteStat(M.t.id, M.l, q, ok); tick(); save();
   beep(ok);
   if (q.type === "choice") document.querySelectorAll("[data-mopt]").forEach((b, k) => { b.disabled = true; if (q.opts[k] === q.ans) b.classList.add("right"); else if (k === j) b.classList.add("wrong"); });
   else { const box = document.getElementById("ans"); box.classList.add(ok ? "right" : "wrong"); if (!ok) box.innerHTML = `<span><s style="opacity:.5">${esc(M.input)}</s> ← ${q.ans}</span>`; }
   const praise = shuffle(["כל הכבוד!", "מצוין!", "נכון!", "יופי!", g("אלוף!", "אלופה!")])[0];
-  document.getElementById("next").innerHTML = `<span class="fb ${ok ? "ok" : "no"}">${ok ? praise : "התשובה הנכונה: " + q.ans}</span><button class="btn" data-act="mnext">${M.i + 1 < M.n ? "הבא ←" : "סיום ←"}</button>`;
+  document.getElementById("next").innerHTML = `<span class="fb ${ok ? "ok" : "no"}">${ok ? praise : q.type === "choice" ? "התשובה הנכונה מסומנת בירוק" : "התשובה הנכונה: " + q.ans}</span><button class="btn" data-act="mnext">${M.i + 1 < M.n ? "הבא ←" : "סיום ←"}</button>`;
   if (ok) M.timer = setTimeout(() => { M.i++; mNextQ(); }, 1000);
 }
 function mEnd() {
@@ -840,7 +892,7 @@ function raceKey(k) {
 }
 function raceCheck() {
   const ok = R.input === R.q.ans;
-  noteFact(R.q.key, ok);
+  noteFact(R.q.key, ok); noteStat("table", 2, R.q, ok); tick();
   if (ok) R.score++; else R.miss++;
   beep(ok);
   const box = document.getElementById("ans"); if (box) { box.classList.add(ok ? "right" : "wrong"); if (!ok) box.textContent = R.q.ans; }
@@ -875,6 +927,71 @@ document.addEventListener("keydown", e => {
   if (R || (M && document.getElementById("ans"))) { e.preventDefault(); mKey(k); }
 });
 
+
+/* ---------- לוח הורים ---------- */
+let parKid = null;
+const ago = d => { if (!d) return "עוד לא"; const [y, m, dd] = d.split("-").map(Number), n = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(y, m - 1, dd)) / 864e5); return n <= 0 ? "היום" : n === 1 ? "אתמול" : `לפני ${n} ימים`; };
+function parents() {
+  if (!parKid || !st.kids.find(k => k.id === parKid)) parKid = (st.kids[0] || {}).id;
+  const k = st.kids.find(x => x.id === parKid);
+  if (!k) { app.innerHTML = `<div class="band"><div class="wrap"><div class="bar"><button class="back" data-go="kids">→</button><h1 class="ptitle">לוח הורים</h1></div><p>אין עדיין ילדים.</p></div></div>`; return; }
+  const prevCur = st.cur; st.cur = k.id;            // לחשב את הנתונים של הילד שנבחר
+  const m = mp(), S = m.stats || {}, days = (st.days || {})[k.id] || {};
+  const sticks = stickers(), medals = TOPICS.filter(t => tStars(t) === 3).length;
+  const dlist = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); const ds = d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); dlist.push([ds, days[ds] || 0, "אבגדהוש"[d.getDay()]]); }
+  const maxD = Math.max(10, ...dlist.map(x => x[1])), activeDays = dlist.filter(x => x[1]).length;
+  const shown = TOPICS.filter(t => SHOW_GRADES.includes(t.gr));
+  const acc = o => o && o.r && o.r.length ? Math.round(100 * [...o.r].filter(c => c === "1").length / o.r.length) : null;
+  const status = o => { const a = acc(o); if (!o || !o.n) return `<span class="tag none">עוד לא ${k.g === "f" ? "תרגלה" : "תרגל"}</span>`; if (o.r.length >= 8 && a < 70) return `<span class="tag bad">צריך חיזוק</span>`; if (o.r.length >= 8 && a >= 90) return `<span class="tag good">שולט${k.g === "f" ? "ת" : ""}</span>`; return `<span class="tag none">בתהליך</span>`; };
+  const weak = Object.entries(m.weak || {}).sort((a, b) => b[1] - a[1]).map(x => x[0].replace("x", " × "));
+  const rev = (m.review || []).slice().reverse().slice(0, 10);
+  const w = week(), wp = w ? w[1][0] : null;
+  const tNames = Object.fromEntries(TOPICS.map(t => [t.id, t.i + " " + t.t]));
+  const strip = h => h.replace(/<svg[\s\S]*?<\/svg>/g, "");
+  const html = `
+  <div class="band"><div class="wrap">
+    <div class="bar"><button class="back" data-go="kids" aria-label="חזרה">→</button><h1 class="ptitle">לוח הורים</h1></div>
+    <div class="nav">${st.kids.map(x => `<button data-pk="${esc(x.id)}" aria-pressed="${x.id === k.id}">${esc(x.av)} ${esc(x.name)}</button>`).join("")}</div>
+  </div></div>
+  <main class="wrap">
+    <div class="tiles">
+      <div class="tile"><b>⭐ ${totalStars()}</b><small>כוכבים בסך הכל</small></div>
+      <div class="tile"><b>📒 ${sticks}</b><small>מדבקות פרשה מתוך ${P.length}</small></div>
+      <div class="tile"><b>🏅 ${medals}</b><small>מדליות בחשבון</small></div>
+      <div class="tile"><b>🏁 ${m.race || 0}</b><small>שיא במרוץ לוח הכפל</small></div>
+    </div>
+
+    <section class="sec"><h2>פעילות בשבועיים האחרונים</h2>
+      <div class="days">${dlist.map(([ds, n, dn]) => `<div class="${n ? "" : "z"}" title="${ds}: ${n}"><i style="height:${Math.round(n / maxD * 100)}%"></i><b style="font-size:12px;color:var(--ink)">${n || ""}</b><span>${dn}</span></div>`).join("")}</div>
+      <p class="note">${activeDays} ימים פעילים מתוך 14 · המספר הוא כמה תשובות ${k.g === "f" ? "ענתה" : "ענה"} באותו יום</p>
+    </section>
+
+    <section class="sec"><h2>חשבון</h2>
+      <div class="tlist">
+        <div class="trow h"><span>נושא</span><span class="c2">כוכבים</span><span class="c3">הצלחה לאחרונה</span><span>מצב</span></div>
+        ${shown.map(t => { const o = S[t.id], a = acc(o); return `<div class="trow"><span><b>${t.i} ${t.t}</b><br><small style="color:var(--muted)">${o && o.n ? `${o.n} תרגילים · ${ago(o.last)}` : ""}</small></span><span class="c2">${mStarRow(t)}</span><span class="c3">${a == null ? "-" : a + "%"}</span><span>${status(o)}</span></div>`; }).join("")}
+      </div>
+      <p class="note">״הצלחה לאחרונה״ = אחוז התשובות הנכונות מתוך 20 התרגילים האחרונים בנושא.</p>
+    </section>
+
+    <section class="sec"><h2>לוח הכפל: עובדות שצריך לחזק</h2>
+      ${weak.length ? `<div class="facts">${weak.map(f => `<span>${f}</span>`).join("")}</div><p class="note">התרגילים האלה חוזרים יותר בתרגול ובמרוץ עד ש${k.g === "f" ? "היא עונה" : "הוא עונה"} עליהם נכון כמה פעמים.</p>` : `<p class="note">אין כרגע עובדות בעייתיות.</p>`}
+    </section>
+
+    <section class="sec"><h2>טעויות אחרונות</h2>
+      ${rev.length ? `<div class="tlist">${rev.map(r => `<div class="mis"><span class="fg">${r.q.fig || ""}</span><span><small>${tNames[r.t] || ""} · רמה ${r.l} · ${ago(r.d)}${r.miss > 1 ? ` · ${r.miss} פעמים` : ""}</small><br>${strip(r.q.text)} <b style="white-space:nowrap">← ${strip(r.q.ans) || "(ציור)"}</b></span></div>`).join("")}</div>
+      <p class="note">כל טעות חוזרת בתרגול מאוחר יותר, ונמחקת מהרשימה כש${k.g === "f" ? "היא עונה" : "הוא עונה"} עליה נכון.</p>` : `<p class="note">אין טעויות פתוחות.</p>`}
+    </section>
+
+    <section class="sec"><h2>פרשת השבוע</h2>
+      ${wp != null ? `<div class="tile"><b style="font-size:26px">${P[wp].st} ${P[wp].n}</b><small>${games(wp).map(gk => (prog(wp)[gk] ? "⭐ " : "▫️ ") + GAMES[gk].t).join(" · ")}</small></div>` : ""}
+      <div class="tlist" style="margin-top:12px">${BOOKS.map(b => { let n = 0, sh = 0; for (let i = b[1]; i < b[2]; i++) { if (level(i)) n++; if (level(i) === 2) sh++; } return `<div class="trow" style="grid-template-columns:minmax(0,1fr) auto"><span>ספר ${b[0]}</span><span>${n}/${b[2] - b[1]} מדבקות${sh ? ` · ✨ ${sh}` : ""}</span></div>`; }).join("")}</div>
+    </section>
+  </main>`;
+  st.cur = prevCur;
+  app.innerHTML = html;
+}
+
 /* --- celebration --- */
 function celebrate(pi) {
   const l = level(pi);
@@ -898,6 +1015,7 @@ function celebrateBox(inner) {
 function route() {
   window.speechSynthesis && speechSynthesis.cancel();
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "parents") { stopTimers(); return parents(); }
   if (h === "kids" || !kid()) return kids();
   edit = null;
   stopTimers();
@@ -933,6 +1051,7 @@ document.addEventListener("click", e => {
   if (d.opt != null) return quizPick(+d.opt);
   if (d.ord != null) return orderPick(+d.ord, t);
   if (d.key != null) return mKey(d.key);
+  if (d.pk) { parKid = d.pk; return parents(); }
   if (d.mopt != null) return mCheck(+d.mopt);
   if (d.pick) { st.cur = d.pick; save(); return go(""); }
   if (d.edit) { const k = st.kids.find(x => x.id === d.edit); edit = k ? { ...k } : { g: "m", av: AVS[Math.floor(Math.random() * AVS.length)] }; return kidForm(); }

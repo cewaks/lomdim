@@ -16,12 +16,16 @@ App (PWA) de aprendizado para crianças, em hebraico. Separado do כוכבי ה�
 - O progresso fica salvo no próprio aparelho (localStorage).
 
 ## Matemática (חשבון)
-- Por enquanto aparecem só os temas da **3ª série (כיתה ג׳)**: חיבור וחיסור, לוח הכפל, חילוק, ערך המקום, בעיות מילוליות.
+- Por enquanto aparecem só os temas da **3ª série (כיתה ג׳)**: חיבור וחיסור, לוח הכפל, חילוק, ערך המקום, השעון (relógio), שברים פשוטים (frações simples), בעיות מילוליות.
 - Cada tema tem 3 níveis com 10 exercícios gerados na hora. Acertar 8 ou mais dá ⭐, e as 3 estrelas de um tema dão uma 🏅.
 - Teclado numérico na tela (ou o teclado do computador).
 - 🏁 **מרוץ לוח הכפל**: 1 minuto, com recorde por criança. As contas da tabuada que a criança erra voltam com mais frequência.
+- **Treino adaptativo**: todo exercício errado (em qualquer tema) volta mais tarde marcado com 🔁, e sai da lista quando a criança acerta.
 - Os problemas com texto às vezes usam o nome da própria criança, no masculino ou no feminino.
 - Os temas da 4ª e 5ª séries (frações, decimais, área etc.) já estão prontos em `math/topics.js`. Para mostrar, é só acrescentar a série em `SHOW_GRADES` no `index.html`.
+
+## Painel dos pais (לוח הורים)
+Na tela "מי משחק עכשיו?": estrelas, figurinhas, medalhas, recorde, atividade dos últimos 14 dias, cada tema de matemática com % de acerto recente e marcação "צריך חיזוק", contas da tabuada difíceis, erros recentes com a resposta certa e o progresso da parashá.
 
 ## Estrutura
 - `index.html`: o app inteiro (telas, jogos, estilos).
