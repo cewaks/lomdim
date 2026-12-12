@@ -260,7 +260,9 @@ function toast(msg) {
   const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t);
   setTimeout(() => t.remove(), 2200);
 }
-const sayBtn = text => `<button class="say" data-say="${esc(text)}" aria-label="הקראה">🔊</button>`;
+// הקראה בקול: כבוי בינתיים. לשנות ל-true כדי להחזיר את כפתורי 🔊
+const SPEAK = false;
+const sayBtn = text => !SPEAK ? "" : `<button class="say" data-say="${esc(text)}" aria-label="הקראה">🔊</button>`;
 
 /* ---------- pieces ---------- */
 const stk = (pi, cls = "") => `<div class="stk l${level(pi)} ${cls}" title="${esc(P[pi].stl)}"><span class="e">${P[pi].st}</span></div>`;

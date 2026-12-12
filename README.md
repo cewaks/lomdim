@@ -5,7 +5,7 @@ App (PWA) de aprendizado para crianças, em hebraico. Separado do כוכבי ה�
 ## Parashat Hashavua
 - **Parashá da semana automática** (calendário de Israel, até 2035, gerado com `@hebcal/core` em `data/schedule.js`). Mostra a parashá do próximo Shabat; em semanas com parashá dupla, mostra as duas.
 - Para cada uma das 54 parashiot:
-  - 📖 resumo curto com 🔊 leitura em voz alta
+  - 📖 resumo curto (leitura em voz alta desligada por enquanto: `SPEAK` em `index.html`)
   - ❓ **חידון**: 5 a 7 perguntas, 3 opções. Acertar 60% dá ⭐
   - 💬 **מי אמר?**: quem disse a frase (nas parashiot onde faz sentido)
   - 🔢 **מה קרה קודם?**: tocar nos acontecimentos na ordem certa
