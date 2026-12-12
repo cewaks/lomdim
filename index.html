@@ -298,12 +298,123 @@ let st = null;
 try { st = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!st || !Array.isArray(st.kids)) st = { kids: [{ id: "k1", name: "חיים", g: "m", av: "🦁" }, { id: "k2", name: "מעין", g: "f", av: "🦋" }], cur: null, prog: {}, mute: false };
 st.prog = st.prog || {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+for (const id in st.prog) st.prog[id] = Object.fromEntries(Object.entries(st.prog[id] || {}).filter(([, v]) => v && Object.keys(v).length));
+const save = () => {
+  if (st.cur) { st.upd = st.upd || {}; st.upd[st.cur] = Date.now(); }
+  try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  if (st.cur) pushKid(st.cur);
+};
+
+/* ---------- סנכרון בין מכשירים (Firebase של כוכבי היום) ----------
+   משתמשים באותו פרויקט Firebase ובאותה משפחה של כוכבי היום:
+   families/<משפחה>/app/lomdim          - רשימת הילדים
+   families/<משפחה>/app/lomdim-<ילד>    - ההתקדמות של כל ילד
+   החיבור נשמר במכשיר (lomdim:setup), או נלקח מכוכבי היום אם שתי האפליקציות באותו אתר (kh:setup). */
+const SYNC = { on: false, status: "local", err: "", timers: {}, subs: {} };
+const b64dec = x => decodeURIComponent(escape(atob(x)));
+const b64enc = x => btoa(unescape(encodeURIComponent(x)));
+function parseJoin(text) {
+  const m = String(text).match(/#j=([A-Za-z0-9+/=_-]+)/); if (!m) return null;
+  try { const v = JSON.parse(b64dec(m[1])); return v && v.c && v.c.apiKey && v.c.projectId && v.f ? { c: v.c, f: v.f } : null; } catch (e) { return null; }
+}
+{ const v = parseJoin(location.hash); if (v) { try { localStorage.setItem("lomdim:setup", JSON.stringify(v)); } catch (e) {} try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { location.hash = ""; } } }
+function syncConf() { for (const k of ["lomdim:setup", "kh:setup"]) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v && v.c && v.f) return v; } catch (e) {} } return null; }
+const loadScript = src => new Promise((ok, no) => { const el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+const clean = o => JSON.parse(JSON.stringify(o || {}));
+const noEmpty = o => Object.fromEntries(Object.entries(o || {}).filter(([, v]) => v && Object.keys(v).length));
+
+async function syncStart() {
+  const S = syncConf(); if (!S) { SYNC.status = "local"; return; }
+  SYNC.status = "connecting";
+  try {
+    if (!window.firebase) {
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+      await loadScript("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js");
+    }
+    if (!firebase.apps.length) firebase.initializeApp(S.c);
+    const db = firebase.firestore();
+    try { await db.enablePersistence({ synchronizeTabs: true }); } catch (e) {}
+    Object.assign(SYNC, { db, conf: S, base: "families/" + S.f + "/app/", on: true, status: "on", err: "" });
+    SYNC.subs.kids = db.doc(SYNC.base + "lomdim").onSnapshot(snap => {
+      if (snap.metadata.hasPendingWrites) return;
+      const d = snap.data();
+      if (!d || !Array.isArray(d.kids) || !d.kids.length) { pushKids(); st.kids.forEach(k => subKid(k.id)); return; }
+      const del = d.del || [];
+      const extra = st.kids.filter(k => !d.kids.some(x => x.id === k.id) && !del.includes(k.id) && (st.prog[k.id] || (st.math || {})[k.id]));
+      st.kids = d.kids.concat(extra); st.del = del;
+      if (st.cur && !st.kids.some(k => k.id === st.cur)) st.cur = null;
+      try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+      if (extra.length) pushKids();
+      st.kids.forEach(k => subKid(k.id));
+      softRender();
+    }, e => { SYNC.status = "error"; SYNC.err = e.code || String(e); softRender(); });
+  } catch (e) { SYNC.on = false; SYNC.status = "error"; SYNC.err = String((e && e.message) || "לא הצלחתי לטעון את Firebase"); }
+}
+function pushKids() {
+  if (!SYNC.on) return;
+  SYNC.db.doc(SYNC.base + "lomdim").set(clean({ kids: st.kids, del: st.del || [], upd: Date.now() })).catch(e => { SYNC.status = "error"; SYNC.err = e.code; });
+}
+function pushKid(id) {
+  if (!SYNC.on) return;
+  clearTimeout(SYNC.timers[id]);
+  SYNC.timers[id] = setTimeout(() => {
+    SYNC.db.doc(SYNC.base + "lomdim-" + id).set(clean({ prog: noEmpty(st.prog[id]), math: (st.math || {})[id], days: (st.days || {})[id], upd: (st.upd || {})[id] || 0 }))
+      .catch(e => { SYNC.status = "error"; SYNC.err = e.code; });
+  }, 1200);
+}
+function subKid(id) {
+  if (!SYNC.on || SYNC.subs[id]) return;
+  SYNC.subs[id] = SYNC.db.doc(SYNC.base + "lomdim-" + id).onSnapshot(snap => {
+    if (snap.metadata.hasPendingWrites) return;
+    const r = snap.data(); if (!r) { if (st.prog[id] || (st.math || {})[id]) pushKid(id); return; }
+    const localAhead = mergeKid(id, r);
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    if (localAhead) pushKid(id);
+    softRender();
+  }, () => {});
+}
+// מיזוג: הישגים (כוכבים, מדליות, שיא, ימי פעילות) לא הולכים לאיבוד. סטטיסטיקה וטעויות - מהעדכון החדש יותר.
+// מחזיר true אם במכשיר הזה יש משהו שעוד לא נשמר בענן.
+function mergeKid(id, r) {
+  const lp = st.prog[id] = st.prog[id] || {}, rp = r.prog || {};
+  for (const pi in rp) lp[pi] = Object.assign({}, rp[pi], lp[pi]);
+  st.math = st.math || {}; const lm = st.math[id] = st.math[id] || {}, rm = r.math || {};
+  const lu = (st.upd || {})[id] || 0, ru = r.upd || 0;
+  for (const k in rm) {
+    if (k === "race") lm.race = Math.max(lm.race || 0, rm.race || 0);
+    else if (k === "weak" || k === "stats" || k === "review") { if (ru > lu || lm[k] == null) lm[k] = rm[k]; }
+    else if (rm[k] && typeof rm[k] === "object") lm[k] = Object.assign({}, rm[k], lm[k]);
+  }
+  st.days = st.days || {}; const ld = st.days[id] = st.days[id] || {}, rd = r.days || {};
+  for (const d in rd) ld[d] = Math.max(ld[d] || 0, rd[d]);
+  st.upd = st.upd || {}; st.upd[id] = Math.max(lu, ru);
+  const stable = o => JSON.stringify(clean(o), (k, v) => v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+  return lu > ru || stable({ a: lp, b: lm, c: ld }) !== stable({ a: rp, b: rm, c: rd });
+}
+// לצייר מחדש רק מסכים "שקטים" (לא באמצע משחק)
+function softRender() {
+  const h = decodeURIComponent(location.hash.slice(1)), y = window.scrollY;
+  if (h === "parents") parents();
+  else if (h === "kids" || !kid()) { if (!edit) kids(); }
+  else if (h === "") home();
+  else if (h === "math") mathHome();
+  else if (h === "album") album();
+  else if (/^p\d+$/.test(h)) parasha(+h.slice(1));
+  else if (/^m-[a-z]+$/.test(h) && tById(h.slice(2))) mathTopic(tById(h.slice(2)));
+  else return;
+  window.scrollTo(0, y);
+}
+function syncJoin(text) {
+  const v = parseJoin(text); if (!v) return false;
+  try { localStorage.setItem("lomdim:setup", JSON.stringify(v)); } catch (e) {}
+  location.reload(); return true;
+}
+function syncLeave() { try { localStorage.removeItem("lomdim:setup"); } catch (e) {} location.reload(); }
 const kid = () => st.kids.find(k => k.id === st.cur);
 // פעילות יומית לכל ילד (בשביל לוח ההורים)
 function tick() { const d = st.days = st.days || {}, k = d[st.cur] = d[st.cur] || {}, t = todayStr(); k[t] = (k[t] || 0) + 1; }
 const g = (m, f) => (kid() && kid().g === "f") ? f : m;
-const prog = pi => { const a = st.prog[st.cur] = st.prog[st.cur] || {}; return a[pi] = a[pi] || {}; };
+const prog = pi => (st.prog[st.cur] || {})[pi] || {};
 const games = pi => Object.keys(GAMES).filter(k => k === "q" || k === "w" || (P[pi][k] && P[pi][k].length));
 const stars = pi => games(pi).filter(k => prog(pi)[k]).length;
 const level = pi => { const s = stars(pi); return s >= games(pi).length ? 2 : s >= 2 ? 1 : 0; };
@@ -484,7 +595,7 @@ function result(pi, mode, pass, big, msg, up) {
 
 function markDone(pi, k) {
   const before = level(pi);
-  prog(pi)[k] = 1; save();
+  const a = st.prog[st.cur] = st.prog[st.cur] || {}; (a[pi] = a[pi] || {})[k] = 1; save();
   const after = level(pi);
   return after > before ? after : 0;
 }
@@ -709,7 +820,7 @@ function kidForm() {
     const name = document.getElementById("kn").value.trim(); if (!name) return;
     if (k.id) Object.assign(st.kids.find(x => x.id === k.id), { name, g: k.g, av: k.av });
     else st.kids.push({ id: "k" + Date.now(), name, g: k.g || "m", av: k.av || AVS[0] });
-    save(); edit = null; kids();
+    save(); pushKids(); edit = null; kids();
   });
 }
 
@@ -929,6 +1040,22 @@ document.addEventListener("keydown", e => {
 
 
 /* ---------- לוח הורים ---------- */
+function syncCard() {
+  const S = syncConf();
+  if (SYNC.status === "on") {
+    const link = location.origin + location.pathname + "#j=" + b64enc(JSON.stringify({ c: SYNC.conf.c, f: SYNC.conf.f }));
+    return `<div class="card" style="margin-bottom:18px"><b>🟢 מסונכרן</b><p>כל ילד יכול לשחק מכל מכשיר מחובר, וההתקדמות נשמרת אצל כולם (בחיבור של כוכבי היום).</p>
+      <details style="margin-top:8px"><summary>לחבר מכשיר נוסף</summary><p class="note">פותחים את הקישור הזה בדפדפן של המכשיר החדש. הקישור נותן גישה לנתוני המשפחה - לא לשתף מחוץ לבית.</p>
+      <input type="text" id="jl" readonly value="${esc(link)}" dir="ltr" style="width:100%"><p style="margin-top:8px"><button class="btn" data-act="copyj">העתקת הקישור</button>
+      <button class="danger" data-act="leave" style="margin-inline-start:10px">${SYNC.leave ? "ללחוץ שוב כדי לנתק את המכשיר הזה" : "ניתוק המכשיר הזה"}</button></p></details></div>`;
+  }
+  if (SYNC.status === "connecting") return `<div class="card" style="margin-bottom:18px"><b>⏳ מתחבר...</b></div>`;
+  const err = SYNC.status === "error" ? `<p style="color:var(--coral)">שגיאה בחיבור: ${esc(SYNC.err)}${!navigator.onLine ? " (אין אינטרנט)" : ""}</p>` : "";
+  return `<div class="card" style="margin-bottom:18px"><b>${S ? "🔴 לא מחובר" : "⚪ שמור רק במכשיר הזה"}</b>${err}
+    <p>כדי שכל ילד יוכל לשחק מכל מכשיר: בכוכבי היום, באזור ההורים ← ⚙️ הגדרות, מעתיקים את קישור ההצטרפות ומדביקים אותו כאן.</p>
+    <form id="jf" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="text" id="jin" dir="ltr" placeholder="https://...#j=..." style="flex:1;min-width:200px"><button class="btn" type="submit">חיבור</button></form>
+    <p class="note" id="jerr"></p></div>`;
+}
 let parKid = null;
 const ago = d => { if (!d) return "עוד לא"; const [y, m, dd] = d.split("-").map(Number), n = Math.round((new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()) - new Date(y, m - 1, dd)) / 864e5); return n <= 0 ? "היום" : n === 1 ? "אתמול" : `לפני ${n} ימים`; };
 function parents() {
@@ -954,6 +1081,7 @@ function parents() {
     <div class="nav">${st.kids.map(x => `<button data-pk="${esc(x.id)}" aria-pressed="${x.id === k.id}">${esc(x.av)} ${esc(x.name)}</button>`).join("")}</div>
   </div></div>
   <main class="wrap">
+    ${syncCard()}
     <div class="tiles">
       <div class="tile"><b>⭐ ${totalStars()}</b><small>כוכבים בסך הכל</small></div>
       <div class="tile"><b>📒 ${sticks}</b><small>מדבקות פרשה מתוך ${P.length}</small></div>
@@ -990,6 +1118,8 @@ function parents() {
   </main>`;
   st.cur = prevCur;
   app.innerHTML = html;
+  const jf = document.getElementById("jf");
+  if (jf) jf.addEventListener("submit", e => { e.preventDefault(); if (!syncJoin(document.getElementById("jin").value)) document.getElementById("jerr").textContent = "זה לא נראה כמו קישור הצטרפות של כוכבי היום (צריך להיות בו #j=)."; });
 }
 
 /* --- celebration --- */
@@ -1061,18 +1191,22 @@ document.addEventListener("click", e => {
     case "qnext": return quizNext();
     case "mnext": clearTimeout(M.timer); M.i++; return mNextQ();
     case "rgo": return raceGo();
+    case "copyj": { const i = document.getElementById("jl"); const ok = () => { t.textContent = "✓ הועתק"; }; try { navigator.clipboard.writeText(i.value).then(ok, () => i.select()); } catch (e) { i.select(); } return; }
+    case "leave": if (SYNC.leave) return syncLeave(); SYNC.leave = true; return parents();
     case "mute": st.mute = !st.mute; save(); t.textContent = st.mute ? "🔇" : "🔔"; return;
     case "close": return t.closest(".cel").remove();
     case "cancel": edit = null; return kids();
     case "del":
       if (!edit.confirm) { edit.confirm = true; edit.name = document.getElementById("kn").value; return kidForm(); }
       st.kids = st.kids.filter(x => x.id !== edit.id); delete st.prog[edit.id];
+      st.del = (st.del || []).concat(edit.id); pushKids();
       if (st.cur === edit.id) st.cur = null;
       save(); edit = null; return kids();
   }
 });
 window.addEventListener("hashchange", route);
 route();
+syncStart().then(softRender);
 
 if ("serviceWorker" in navigator && window.top === window && location.protocol === "https:") {
   try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}

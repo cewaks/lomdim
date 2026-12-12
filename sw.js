@@ -1,5 +1,5 @@
 // מטמון לשימוש בלי אינטרנט. להעלות את המספר בכל שינוי בקבצים.
-const CACHE = "lomdim-v4";
+const CACHE = "lomdim-v6";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png",
   "data/1-bereshit.js", "data/2-shemot.js", "data/3-vayikra.js", "data/4-bamidbar.js", "data/5-devarim.js", "data/schedule.js", "math/topics.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });

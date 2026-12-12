@@ -13,7 +13,7 @@ App (PWA) de aprendizado para crianças, em hebraico. Separado do כוכבי ה�
   - 🕯️ **שאלות לשולחן השבת**: 3 perguntas para conversar em família
 - 📒 **Álbum**: 2 jogos com ⭐ = figurinha da parashá; todos os jogos = figurinha ✨ brilhante.
 - Perfis por criança (nome, menino/menina para o texto das instruções, avatar). Começa com חיים e מעין.
-- O progresso fica salvo no próprio aparelho (localStorage).
+- O progresso é sincronizado entre aparelhos (ver abaixo); sem conexão, fica salvo no aparelho e sobe quando a internet volta.
 
 ## Matemática (חשבון)
 - Por enquanto aparecem só os temas da **3ª série (כיתה ג׳)**: חיבור וחיסור, לוח הכפל, חילוק, ערך המקום, השעון (relógio), שברים פשוטים (frações simples), בעיות מילוליות.
@@ -27,6 +27,12 @@ App (PWA) de aprendizado para crianças, em hebraico. Separado do כוכבי ה�
 ## Painel dos pais (לוח הורים)
 Na tela "מי משחק עכשיו?": estrelas, figurinhas, medalhas, recorde, atividade dos últimos 14 dias, cada tema de matemática com % de acerto recente e marcação "צריך חיזוק", contas da tabuada difíceis, erros recentes com a resposta certa e o progresso da parashá.
 
+## Sincronização entre aparelhos
+Usa o **mesmo Firebase e a mesma família do כוכבי היום** — não precisa criar nada nem mudar as regras do Firestore (grava em `families/<família>/app/lomdim` e `app/lomdim-<criança>`, caminho que as regras atuais já permitem).
+- Se o lomdim estiver no mesmo site que o כוכבי היום (`cewaks.github.io/lomdim/`), todo aparelho que já tem o כוכבי היום conectado entra sozinho.
+- Em outro aparelho: לוח הורים → colar o link de convite do כוכבי היום (אזור הורים → ⚙️ הגדרות), ou abrir o link "לחבר מכשיר נוסף" do próprio lomdim.
+- Conquistas (estrelas, figurinhas, medalhas, recorde) nunca se perdem ao juntar dois aparelhos; estatísticas e erros ficam com a versão mais recente.
+
 ## Estrutura
 - `index.html`: o app inteiro (telas, jogos, estilos).
 - `data/1-bereshit.js` … `data/5-devarim.js`: conteúdo de cada parashá. Para corrigir ou acrescentar uma pergunta, basta editar o arquivo do livro.
@@ -35,4 +41,3 @@ Na tela "מי משחק עכשיו?": estrelas, figurinhas, medalhas, recorde, at
 - `sw.js`: funciona sem internet. **Subir o número de `CACHE` a cada mudança.**
 
 ## Próximos passos
-- Sincronizar o progresso entre aparelhos (opcional).
